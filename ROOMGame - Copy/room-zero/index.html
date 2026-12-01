@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROOM ZERO: THE THIRTEENTH FLOOR</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hud-top">
+      <div id="hud-chapter"></div>
+      <div id="hud-obj"></div>
+    </div>
+    <div id="hud-right">
+      <div id="hud-ev" title="شواهد"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 2v6h6M9 13h8M9 17h6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><span id="hud-ev-n">0/8</span></div>
+      <div id="hud-alert"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><div id="hud-alert-bar"><i id="hud-alert-fill"></i></div></div>
+    </div>
+    <div id="hud-bottom">
+      <div class="meter" id="m-bat">
+        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="19" y="10" width="2.5" height="4" fill="currentColor"/><rect id="bat-ico-fill" x="5" y="9" width="11" height="6" fill="currentColor"/></svg>
+        <div class="bar"><i id="hud-bat-fill"></i></div><span id="hud-bat-txt">100%</span>
+        <b id="hud-spare" title="باتری یدک (R)">×0</b>
+      </div>
+      <div class="meter" id="m-stam">
+        <svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>
+        <div class="bar"><i id="hud-stam-fill"></i></div>
+      </div>
+      <div id="hud-keys"></div>
+    </div>
+    <div id="hud-prompt"></div>
+    <div id="hud-sub"></div>
+    <div id="hud-toast"></div>
+    <div id="hud-hold"><i></i></div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="fade"></div>
+
+  <!-- MAIN MENU -->
+  <section id="scr-menu" class="screen">
+    <div class="menu-box">
+      <div class="logo-small">THE THIRTEENTH FLOOR</div>
+      <h1 class="logo glitch" data-t="ROOM ZERO">ROOM ZERO</h1>
+      <p class="tagline">ساختمان تو را به یاد دارد.</p>
+      <div class="btns">
+        <button id="btn-continue" class="btn">ادامه بازی</button>
+        <button id="btn-new" class="btn">بازی جدید</button>
+        <button id="btn-chapters" class="btn">انتخاب فصل</button>
+        <button id="btn-settings" class="btn">تنظیمات</button>
+        <button id="btn-help" class="btn">راهنما و درباره</button>
+      </div>
+      <div class="foot">برای شروع، سر و صدا را کم کن؛ او می‌شنود.</div>
+    </div>
+  </section>
+
+  <!-- CHAPTERS -->
+  <section id="scr-chapters" class="screen hidden">
+    <div class="panel">
+      <h2>انتخاب فصل</h2>
+      <div id="chapter-list"></div>
+      <div class="btns row"><button class="btn small" data-back>بازگشت</button></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="scr-settings" class="screen hidden">
+    <div class="panel">
+      <h2>تنظیمات</h2>
+      <label class="row-set">صدای کلی <input type="range" id="set-master" min="0" max="100"><output></output></label>
+      <label class="row-set">موسیقی <input type="range" id="set-music" min="0" max="100"><output></output></label>
+      <label class="row-set">افکت‌های صوتی <input type="range" id="set-sfx" min="0" max="100"><output></output></label>
+      <label class="row-set">روشنایی محیط <input type="range" id="set-bright" min="0" max="100"><output></output></label>
+      <label class="row-set chk"><input type="checkbox" id="set-mouse"> هدف‌گیری چراغ‌قوه با ماوس</label>
+      <label class="row-set chk"><input type="checkbox" id="set-shake"> لرزش صفحه</label>
+      <label class="row-set chk"><input type="checkbox" id="set-dust"> ذرات و غبار (کیفیت بالا)</label>
+      <label class="row-set chk"><input type="checkbox" id="set-hints"> نمایش راهنمای حین بازی</label>
+      <div class="btns row"><button class="btn small" id="btn-reset-save">پاک کردن ذخیره</button><button class="btn small" data-back>بازگشت</button></div>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section id="scr-help" class="screen hidden">
+    <div class="panel wide">
+      <h2>راهنما</h2>
+      <div class="help-grid">
+        <div><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd></div><div>حرکت</div>
+        <div><kbd>Shift</kbd></div><div>دویدن (پرصدا؛ انرژی محدود)</div>
+        <div><kbd>C</kbd></div><div>خم شدن (کم‌صداتر، کم‌دیدتر)</div>
+        <div><kbd>F</kbd></div><div>چراغ‌قوه روشن/خاموش</div>
+        <div><kbd>R</kbd></div><div>تعویض باتری</div>
+        <div><kbd>E</kbd> / <kbd>Space</kbd></div><div>تعامل، ورود/خروج از کمد</div>
+        <div><kbd>Tab</kbd> / <kbd>J</kbd></div><div>دفترچه‌ی مدارک</div>
+        <div><kbd>Esc</kbd> / <kbd>P</kbd></div><div>توقف بازی</div>
+      </div>
+      <p class="note">دشمن تو را با <b>دیدن</b> (در مخروط دید او و با نور چراغ‌قوه از دورتر) و <b>شنیدن</b> (دویدن، باز کردن درها، کارهای پرسروصدا) پیدا می‌کند. او مکان واقعی تو را نمی‌داند؛ فقط آخرین جایی که دیده یا شنیده است. در کمد پنهان شو، نور را خاموش کن و صبر کن.</p>
+      <p class="note">هشت مدرک کلیدی در ساختمان پنهان است. هرچه بیشتر بدانی، پایان بهتری در انتظار توست.</p>
+      <h2>درباره</h2>
+      <p class="note">ROOM ZERO: THE THIRTEENTH FLOOR — بازی ترسناک مخفی‌کاری با HTML5 Canvas و JavaScript خالص. همه‌ی تصاویر، بافت‌ها، موسیقی و صداها در لحظه توسط کد تولید می‌شوند.</p>
+      <div class="btns row"><button class="btn small" data-back>بازگشت</button></div>
+    </div>
+  </section>
+
+  <!-- PAUSE -->
+  <section id="scr-pause" class="screen hidden dim">
+    <div class="panel narrow">
+      <h2>توقف</h2>
+      <div class="btns">
+        <button class="btn" id="btn-resume">ادامه</button>
+        <button class="btn" id="btn-journal">دفترچه‌ی مدارک</button>
+        <button class="btn" id="btn-pause-settings">تنظیمات</button>
+        <button class="btn" id="btn-save-now">ذخیره‌ی بازی</button>
+        <button class="btn" id="btn-quit">خروج به منو</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- READER (documents) -->
+  <section id="scr-reader" class="screen hidden dim">
+    <div class="paper">
+      <div class="paper-tag" id="reader-tag"></div>
+      <h3 id="reader-title"></h3>
+      <div id="reader-text"></div>
+      <div class="paper-foot">برای بستن <kbd>E</kbd> یا <kbd>Esc</kbd> را بزن</div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="scr-journal" class="screen hidden dim">
+    <div class="panel wide journal">
+      <h2>دفترچه‌ی مدارک <span id="journal-count"></span></h2>
+      <div class="journal-body"><div id="journal-list"></div><div id="journal-view"><p class="note">یک مدرک را انتخاب کن.</p></div></div>
+      <div class="btns row"><button class="btn small" id="btn-journal-close">بستن</button></div>
+    </div>
+  </section>
+
+  <!-- PUZZLE -->
+  <section id="scr-puzzle" class="screen hidden dim">
+    <div class="panel narrow puzzle">
+      <h2 id="puz-title"></h2>
+      <p id="puz-hint" class="note"></p>
+      <div id="puz-body"></div>
+      <div id="puz-msg"></div>
+      <div class="btns row"><button class="btn small" id="btn-puz-close">انصراف</button></div>
+    </div>
+  </section>
+
+  <!-- FINAL CHOICE -->
+  <section id="scr-choice" class="screen hidden dim">
+    <div class="panel narrow">
+      <h2 id="choice-title"></h2>
+      <p id="choice-text" class="note"></p>
+      <div class="btns" id="choice-btns"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER TITLE CARD -->
+  <section id="scr-title" class="screen hidden solid">
+    <div class="titlecard"><div id="title-num"></div><h2 id="title-name"></h2><p id="title-sub"></p></div>
+  </section>
+
+  <!-- DEAD -->
+  <section id="scr-dead" class="screen hidden dim red">
+    <div class="panel narrow">
+      <h2 class="bad">او تو را پیدا کرد</h2>
+      <p id="dead-text" class="note"></p>
+      <div class="btns"><button class="btn" id="btn-retry">تلاش دوباره از آخرین نقطه‌ی ذخیره</button><button class="btn" id="btn-dead-menu">منوی اصلی</button></div>
+    </div>
+  </section>
+
+  <!-- ENDING -->
+  <section id="scr-ending" class="screen hidden solid">
+    <canvas id="end-canvas"></canvas>
+    <div class="ending-box">
+      <div id="end-kicker"></div>
+      <h2 id="end-title"></h2>
+      <div id="end-text"></div>
+      <div class="btns row"><button class="btn" id="btn-end-menu" style="display:none">بازگشت به منو</button></div>
+    </div>
+  </section>
+</div>
+<noscript><p style="color:#fff;padding:2em">برای اجرای بازی، جاوااسکریپت باید فعال باشد.</p></noscript>
+
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/story.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/world.js"></script>
+<script src="js/player.js"></script>
+<script src="js/enemy.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
